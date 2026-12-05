@@ -3,18 +3,22 @@ import Header from './components/Header'
 import Footer from './components/Footer'
 import TestQuestion from './components/TestQuestion'
 import StartQuiz from './components/StartQuiz'
+import QuizResults from './components/QuizResults'
 
 export default class App extends Component {
   constructor(props) {
     super(props)
     this.state = {
       isQuizStarted: false,
-      questionNumber: 0
+      questionNumber: 0,
+      answers: [],
+      showResults: false
     }
     this.startQuiz = this.startQuiz.bind(this)
     this.stopQuiz = this.stopQuiz.bind(this)
     this.nextQuestion = this.nextQuestion.bind(this)
-    this.prevQuestion= this.prevQuestion.bind(this)
+    this.prevQuestion = this.prevQuestion.bind(this)
+    this.tryAgain = this.tryAgain.bind(this)
   }
 
   quiz1 = {
@@ -88,16 +92,20 @@ export default class App extends Component {
     this.setState({ isQuizStarted: true })
   }
 
-  stopQuiz() {
-    this.setState({ isQuizStarted: false})
+  stopQuiz(answers) {
+    this.setState({ isQuizStarted: false, questionNumber: 0, answers, showResults: true })
   }
 
   nextQuestion() {
-    this.setState(prev => ({questionNumber: prev.questionNumber + 1}))
+    this.setState(prev => ({ questionNumber: prev.questionNumber + 1 }))
   }
 
   prevQuestion() {
-    this.setState(prev => ({questionNumber: prev.questionNumber - 1}))
+    this.setState(prev => ({ questionNumber: prev.questionNumber - 1 }))
+  }
+
+  tryAgain() {
+    this.setState(prev => ({ showResults: false, answers: [] }))
   }
 
   render() {
@@ -105,24 +113,29 @@ export default class App extends Component {
       <>
         <Header />
         <main>
-          {this.state.isQuizStarted ? (
-              <TestQuestion
-                questionId={this.quiz1.questions[this.state.questionNumber].questionId}
-                questionText={this.quiz1.questions[this.state.questionNumber].questionText}
-                answers={this.quiz1.questions[this.state.questionNumber].answers}
-                next = {this.nextQuestion}
-                prev = {this.prevQuestion}
-                questionsCount = {this.quiz1.questions.length}
-                stopQuiz = {this.stopQuiz}
-              />
-            ) : (
-              <StartQuiz
-                name={this.quiz1.name}
-                description={this.quiz1.description}
-                startQuiz={this.startQuiz}
-              />)}
+          {!this.state.showResults ? (this.state.isQuizStarted ? (
 
-
+            <TestQuestion
+              questionId={this.quiz1.questions[this.state.questionNumber].questionId}
+              questionText={this.quiz1.questions[this.state.questionNumber].questionText}
+              answers={this.quiz1.questions[this.state.questionNumber].answers}
+              next={this.nextQuestion}
+              prev={this.prevQuestion}
+              questionsCount={this.quiz1.questions.length}
+              stopQuiz={this.stopQuiz}
+            />
+          ) : (
+            <StartQuiz
+              name={this.quiz1.name}
+              description={this.quiz1.description}
+              startQuiz={this.startQuiz}
+            />
+          )) : <QuizResults
+            quiz={this.quiz1}
+            results={this.state.answers}
+            tryAgain={this.tryAgain}
+          />
+          }
         </main>
         <Footer />
       </>
