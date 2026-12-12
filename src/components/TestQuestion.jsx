@@ -6,7 +6,7 @@ export default class TestQuestion extends Component {
         super(props)
         this.state = {
             userAnswers: [],
-            timer: 30
+            timer: 300
         }
         this.addAnswer = this.addAnswer.bind(this)
     }
